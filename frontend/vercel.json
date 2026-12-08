@@ -1,0 +1,8 @@
+{
+  "rewrites": [
+    {
+      "source": "/api/:path*",
+      "destination": "https://ebook-para-toda-familia-api.vercel.app/api/:path*"
+    }
+  ]
+}
