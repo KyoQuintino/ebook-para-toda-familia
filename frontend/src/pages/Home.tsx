@@ -9,6 +9,7 @@ import TestimonialCard from "@/components/TestimonialCard";
 import TrustBadges from "@/components/TrustBadges";
 import { apiGet } from "@/lib/api";
 import { CATEGORIES } from "@/lib/categories";
+import { FALLBACK_EBOOKS } from "@/lib/catalogFallback";
 import type { Ebook, Testimonial } from "@/lib/types";
 
 const HERO_IMG =
@@ -31,6 +32,16 @@ export default function Home() {
     queryFn: () => apiGet<Testimonial[]>("/testimonials"),
     retry: false,
   });
+
+  const featuredBooks = [...FALLBACK_EBOOKS.filter((ebook) => ebook.featured), ...(featured.data ?? [])]
+    .reduce<Ebook[]>((items, ebook) => {
+      const index = items.findIndex((item) => item.title.toLocaleLowerCase("pt-BR") === ebook.title.toLocaleLowerCase("pt-BR"));
+      if (index >= 0) items[index] = { ...items[index], ...ebook, cover_url: ebook.cover_url || items[index].cover_url, hotmart_url: ebook.hotmart_url || items[index].hotmart_url };
+      else items.push(ebook);
+      return items;
+    }, [])
+    .filter((ebook) => ebook.featured)
+    .slice(0, 4);
 
   const openAssistant = () => window.dispatchEvent(new CustomEvent("assistant:open"));
 
@@ -85,7 +96,7 @@ export default function Home() {
             <TrustBadges tone="inverse" className="pt-2" />
           </motion.div>
 
-          {featured.data && featured.data.length > 0 ? (
+          {featuredBooks.length > 0 ? (
             <motion.div
               initial={{ opacity: 0, y: 24 }}
               animate={{ opacity: 1, y: 0 }}
@@ -93,18 +104,18 @@ export default function Home() {
               className="lg:ml-auto"
             >
               <Link
-                to={`/livro/${featured.data[0].id}`}
+                to={`/livro/${featuredBooks[0].id}`}
                 data-testid="hero-featured-card"
                 className="group block w-56 rounded-2xl border border-white/20 bg-white/10 p-3 shadow-2xl backdrop-blur-md transition-transform duration-300 hover:-translate-y-1"
               >
-                {featured.data[0].cover_url ? (
+                {featuredBooks[0].cover_url ? (
                   <img
-                    src={featured.data[0].cover_url}
-                    alt={`Capa do e-book ${featured.data[0].title}`}
+                    src={featuredBooks[0].cover_url}
+                    alt={`Capa do e-book ${featuredBooks[0].title}`}
                     className="aspect-[2/3] w-full rounded-xl object-cover"
                   />
                 ) : null}
-                <p className="mt-3 font-heading text-sm font-semibold text-white">{featured.data[0].title}</p>
+                <p className="mt-3 font-heading text-sm font-semibold text-white">{featuredBooks[0].title}</p>
                 <p className="text-xs text-white/70">Mais detalhes na loja →</p>
               </Link>
             </motion.div>
@@ -153,10 +164,10 @@ export default function Home() {
             </Link>
           </motion.div>
           <div className="mt-8 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
-            {(featured.data ?? []).slice(0, 4).map((ebook) => (
+            {featuredBooks.map((ebook) => (
               <EbookCard key={ebook.id} ebook={ebook} />
             ))}
-            {featured.data
+            {featured.isLoading && featuredBooks.length === 0
               ? null
               : [0, 1, 2, 3].map((i) => (
                   <div key={i} className="animate-pulse rounded-2xl bg-card">
