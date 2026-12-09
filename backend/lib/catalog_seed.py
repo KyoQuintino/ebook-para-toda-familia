@@ -48,7 +48,7 @@ async def seed_catalog() -> None:
             "age_range": "",
             "synopsis": "Título identificado nos repositórios GitHub. Arquivo completo e conteúdo ainda precisam ser validados.",
             "description": "Cadastro inicial do catálogo. O arquivo do e-book e o link de pagamento serão confirmados antes da venda.",
-            "pages": 1,
+            "pages": 0,
             "file_format": "Arquivo digital em validação",
             "price": 29.90,
             "cover_url": cover_url,
