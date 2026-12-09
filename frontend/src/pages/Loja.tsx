@@ -13,7 +13,7 @@ type Sort = "relevancia" | "preco-asc" | "preco-desc" | "titulo";
 
 export default function Loja() {
   const [q, setQ] = useState("");
-  const [sort, setSort] = useState<Sort>("relevancia");
+  const [sort, setSort] = useState<Sort>("titulo");
 
   const { data, isError } = useQuery({
     queryKey: ["ebooks"],
