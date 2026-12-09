@@ -20,7 +20,15 @@ export default function Loja() {
     queryFn: () => apiGet<Ebook[]>("/ebooks"),
   });
 
-  const catalog = data && data.length > 0 ? data : FALLBACK_EBOOKS;
+  const catalog = [...FALLBACK_EBOOKS, ...(data ?? [])].reduce<Ebook[]>((items, ebook) => {
+    const index = items.findIndex((item) => item.title.toLocaleLowerCase("pt-BR") === ebook.title.toLocaleLowerCase("pt-BR"));
+    if (index >= 0) {
+      items[index] = { ...items[index], ...ebook, cover_url: ebook.cover_url || items[index].cover_url, hotmart_url: ebook.hotmart_url || items[index].hotmart_url };
+    } else {
+      items.push(ebook);
+    }
+    return items;
+  }, []);
   const filtered = (() => {
     let list = [...catalog];
     const term = q.trim().toLowerCase();
@@ -102,7 +110,7 @@ export default function Loja() {
           </p>
         </div>
       ) : (
-        <div className="mt-10 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4" data-testid="store-grid">
+        <div className="mt-10 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-3" data-testid="store-grid">
           {catalog.length > 0
             ? filtered.map((ebook) => <EbookCard key={ebook.id} ebook={ebook} />)
             : [0, 1, 2, 3, 4, 5, 6, 7].map((i) => (
