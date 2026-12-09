@@ -3,7 +3,7 @@ import { useQuery } from "@tanstack/react-query";
 import { ArrowLeft, BookOpen, FileText, Shapes, Users } from "lucide-react";
 import PageMeta from "@/components/PageMeta";
 import EbookCard from "@/components/EbookCard";
-import CheckoutButton, { trackCheckoutClick } from "@/components/CheckoutButton";
+import CheckoutButton from "@/components/CheckoutButton";
 import TrustBadges from "@/components/TrustBadges";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
