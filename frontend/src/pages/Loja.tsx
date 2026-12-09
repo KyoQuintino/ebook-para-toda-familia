@@ -1,12 +1,9 @@
 import { useState } from "react";
-import { useSearchParams } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { Search, SearchX } from "lucide-react";
 import PageMeta from "@/components/PageMeta";
 import EbookCard from "@/components/EbookCard";
-import { CATEGORIES } from "@/lib/categories";
 import { apiGet } from "@/lib/api";
-import { cn } from "@/lib/utils";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import type { Ebook } from "@/lib/types";
@@ -15,8 +12,6 @@ import { FALLBACK_EBOOKS } from "@/lib/catalogFallback";
 type Sort = "relevancia" | "preco-asc" | "preco-desc" | "titulo";
 
 export default function Loja() {
-  const [params] = useSearchParams();
-  const [categoria, setCategoria] = useState(params.get("categoria") ?? "todos");
   const [q, setQ] = useState("");
   const [sort, setSort] = useState<Sort>("relevancia");
 
@@ -28,7 +23,6 @@ export default function Loja() {
   const catalog = data && data.length > 0 ? data : FALLBACK_EBOOKS;
   const filtered = (() => {
     let list = [...catalog];
-    if (categoria !== "todos") list = list.filter((e) => e.category === categoria);
     const term = q.trim().toLowerCase();
     if (term) {
       list = list.filter((e) =>
@@ -61,7 +55,7 @@ export default function Loja() {
       <div className="max-w-2xl space-y-3">
         <h1 className="font-heading text-4xl md:text-5xl">A Estante</h1>
         <p className="text-lg text-muted-foreground">
-          Todos os e-books em PDF e ePub, com entrega imediata por e-mail e garantia de 7 dias.
+          Explore os 38 títulos da coleção. Cada e-book custa R$ 29,90; os links de compra aparecem apenas quando estão configurados.
         </p>
       </div>
 
@@ -91,24 +85,7 @@ export default function Loja() {
           </Select>
         </div>
 
-        <div className="flex flex-wrap gap-2" role="group" aria-label="Filtrar por categoria">
-          {["todos", ...CATEGORIES.map((c) => c.name)].map((name) => (
-            <button
-              key={name}
-              type="button"
-              onClick={() => setCategoria(name)}
-              data-testid={`store-category-${name === "todos" ? "todos" : name}`}
-              className={cn(
-                "rounded-full border px-4 py-1.5 text-sm transition-colors duration-200",
-                categoria === name
-                  ? "border-primary bg-primary text-primary-foreground"
-                  : "border-stone-200 bg-card text-foreground/70 hover:border-primary/50 hover:text-foreground",
-              )}
-            >
-              {name === "todos" ? "Todos" : name}
-            </button>
-          ))}
-        </div>
+
       </div>
 
       {isError && catalog.length === 0 ? (
