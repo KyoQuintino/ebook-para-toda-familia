@@ -35,7 +35,7 @@ export default function EbookCard({ ebook }: { ebook: Ebook }) {
         <p className="text-[11px] font-medium uppercase tracking-wider text-muted-foreground">{ebook.category}</p>
         <h3 className="font-heading text-lg leading-snug">{ebook.title}</h3>
         <p className="text-sm text-muted-foreground">{ebook.author}</p>
-        <p className="text-xs font-medium text-muted-foreground">{ebook.hotmart_url ? "Compra disponível pela Hotmart" : "Compra em preparação"}</p>
+        <p className="text-xs font-medium text-muted-foreground">{(ebook.hotmart_url || ebook.kiwify_url) ? "Compra disponível" : "Compra em preparação"}</p>
         <div className="mt-auto flex items-center justify-between pt-3">
           <span className="text-lg font-semibold">{brl(ebook.price)}</span>
           <span className="inline-flex items-center gap-1 text-sm font-medium text-primary">
