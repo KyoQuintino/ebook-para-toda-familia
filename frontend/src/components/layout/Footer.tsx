@@ -1,5 +1,5 @@
 import { Link } from "react-router-dom";
-import { BookOpenText, HeartHandshake, ShieldCheck, Zap } from "lucide-react";
+import { BookOpenText, HeartHandshake, Instagram, ShieldCheck, Zap } from "lucide-react";
 import { NAV_LINKS } from "@/components/layout/Header";
 
 const SITE_LINKS = [
