@@ -92,8 +92,6 @@ export default function Loja() {
             </SelectContent>
           </Select>
         </div>
-
-
       </div>
 
       {isError && catalog.length === 0 ? (
@@ -110,7 +108,7 @@ export default function Loja() {
           </p>
         </div>
       ) : (
-        <div className="mt-10 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-2 xl:grid-cols-2" data-testid="store-grid">
+        <div className="mt-10 grid grid-cols-2 gap-3 sm:gap-6" data-testid="store-grid">
           {catalog.length > 0
             ? filtered.map((ebook) => <EbookCard key={ebook.id} ebook={ebook} />)
             : [0, 1, 2, 3, 4, 5, 6, 7].map((i) => (
