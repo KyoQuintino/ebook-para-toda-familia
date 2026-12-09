@@ -21,16 +21,35 @@ from lib.catalog_seed import seed_catalog
 
 from routers import admin, assistant, auth, contact, ebooks, site_settings, testimonials, users
 
+logger = logging.getLogger(__name__)
 
-# Startup runs before the yield, shutdown after it. Add your own setup/teardown here.
+
+async def _run_startup_job(name, job):
+    """Run optional database setup without making the whole API unavailable."""
+    try:
+        await job()
+        logger.info("%s completed", name)
+    except Exception:
+        logger.exception("%s failed; API remains available and the job can be retried", name)
+
+
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    app.state.index_task = asyncio.create_task(ensure_indexes())  # background: a big index build must not block boot
-    await seed_catalog()
+    # Database access must not block ASGI startup: Atlas connectivity can be
+    # temporarily unavailable, and a failed seed must not take every route down.
+    app.state.index_task = asyncio.create_task(
+        _run_startup_job("ensure_indexes", ensure_indexes)
+    )
+    app.state.seed_task = asyncio.create_task(
+        _run_startup_job("seed_catalog", seed_catalog)
+    )
     yield
-    app.state.index_task.cancel()  # stop a build still running before its client closes
-    with suppress(asyncio.CancelledError):
-        await app.state.index_task
+    for task_name in ("index_task", "seed_task"):
+        task = getattr(app.state, task_name, None)
+        if task and not task.done():
+            task.cancel()
+            with suppress(asyncio.CancelledError):
+                await task
     client.close()
 
 
@@ -41,26 +60,33 @@ app = FastAPI(lifespan=lifespan)
 api_router = APIRouter(prefix="/api")
 
 
-# Define Models
 class StatusCheck(BaseModel):
     id: str = Field(default_factory=lambda: str(uuid.uuid4()))
     client_name: str
     timestamp: datetime = Field(default_factory=datetime.utcnow)
 
+
 class StatusCheckCreate(BaseModel):
     client_name: str
 
-# Add your routes to the router instead of directly to app
+
 @api_router.get("/")
 async def root():
     return {"message": "Hello World"}
+
+
+@api_router.get("/health")
+async def health():
+    return {"status": "ok", "service": "ebook-para-toda-familia-api"}
+
 
 @api_router.post("/status", response_model=StatusCheck)
 async def create_status_check(input: StatusCheckCreate):
     status_dict = input.model_dump()
     status_obj = StatusCheck(**status_dict)
-    _ = await db.status_checks.insert_one(status_obj.model_dump())
+    await db.status_checks.insert_one(status_obj.model_dump())
     return status_obj
+
 
 @api_router.get("/status", response_model=List[StatusCheck])
 async def get_status_checks():
@@ -68,7 +94,6 @@ async def get_status_checks():
     return [StatusCheck(**status_check) for status_check in status_checks]
 
 
-# Resource routers, each exposing its own APIRouter
 api_router.include_router(auth.router)
 api_router.include_router(ebooks.router)
 api_router.include_router(site_settings.router)
@@ -78,7 +103,6 @@ api_router.include_router(assistant.router)
 api_router.include_router(users.router)
 api_router.include_router(admin.router)
 
-# Include the router in the main app (stays last)
 app.include_router(api_router)
 
 app.add_middleware(
@@ -89,9 +113,7 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-# Configure logging
 logging.basicConfig(
     level=logging.INFO,
     format='%(asctime)s - %(name)s - %(levelname)s - %(message)s'
 )
-logger = logging.getLogger(__name__)
