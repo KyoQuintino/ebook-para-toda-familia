@@ -13,10 +13,7 @@ Run these commands from this `backend` directory:
 
 ```bash
 fly auth login
-fly launch --no-de等
-```
-
-If the app already exists, deploy the checked-in configuration:
+Deploy the checked-in configuration (this creates the app if needed):
 
 ```bash
 fly deploy --config fly.toml
