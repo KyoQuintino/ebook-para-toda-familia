@@ -18,12 +18,7 @@ load_dotenv(ROOT_DIR / '.env')
 # MongoDB connection
 from lib.db import client, db, ensure_indexes
 
-try:  # launched as `backend.server` (the default)
-    from backend.clerk_auth import clerk_router
-except ModuleNotFoundError:  # launched from inside backend/ as `server`
-    from clerk_auth import clerk_router
-
-from routers import admin, assistant, contact, ebooks, site_settings, testimonials, users
+from routers import admin, assistant, auth, contact, ebooks, site_settings, testimonials, users
 
 
 # Startup runs before the yield, shutdown after it. Add your own setup/teardown here.
@@ -70,10 +65,9 @@ async def get_status_checks():
     status_checks = await db.status_checks.find().to_list(1000)
     return [StatusCheck(**status_check) for status_check in status_checks]
 
-# Emergent-managed Clerk auth (/api/clerk/config + /api/__clerk production relay)
-app.include_router(clerk_router)
 
 # Resource routers, each exposing its own APIRouter
+api_router.include_router(auth.router)
 api_router.include_router(ebooks.router)
 api_router.include_router(site_settings.router)
 api_router.include_router(contact.router)
@@ -88,7 +82,7 @@ app.include_router(api_router)
 app.add_middleware(
     CORSMiddleware,
     allow_credentials=True,
-    allow_origins=os.environ.get('CORS_ORIGINS', '*').split(','),
+    allow_origins=os.environ.get('CORS_ORIGINS', '').split(',') if os.environ.get('CORS_ORIGINS') else [],
     allow_methods=["*"],
     allow_headers=["*"],
 )
