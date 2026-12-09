@@ -1,5 +1,4 @@
 import { useEffect, useState } from "react";
-import { useAuth } from "@clerk/react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Save } from "lucide-react";
 import { toast } from "sonner";
@@ -11,7 +10,6 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 
 export default function SettingsPanel() {
-  const { getToken } = useAuth();
   const queryClient = useQueryClient();
   const { data: settings } = useQuery({
     queryKey: ["settings"],
@@ -25,7 +23,6 @@ export default function SettingsPanel() {
 
   const save = useMutation({
     mutationFn: async (body: SiteSettings) => {
-      const token = (await getToken()) ?? undefined;
       return apiPut<SiteSettings>(
         "/settings",
         {
@@ -36,7 +33,6 @@ export default function SettingsPanel() {
           instagram: body.instagram,
           videos: body.videos,
         },
-        token,
       );
     },
     onSuccess: () => {
