@@ -48,7 +48,7 @@ export default function EbookManager() {
   const save = useMutation({
     mutationFn: async () => {
       const body = { ...form, price: Number(form.price), pages: Number(form.pages) };
-      return editing ? apiPut<Ebook>(`/ebooks/${editing.id}`, body) : apiPost<Ebook>("/ebooks", body, token);
+      return editing ? apiPut<Ebook>(`/ebooks/${editing.id}`, body) : apiPost<Ebook>("/ebooks", body);
     },
     onSuccess: () => {
       toast.success(editing ? "E-book atualizado!" : "E-book publicado na loja!");
@@ -70,7 +70,7 @@ export default function EbookManager() {
 
   const toggleFeatured = useMutation({
     mutationFn: async (ebook: Ebook) =>
-      apiPut<Ebook>(`/ebooks/${ebook.id}`, { featured: !ebook.featured }, (await getToken()) ?? undefined),
+      apiPut<Ebook>(`/ebooks/${ebook.id}`, { featured: !ebook.featured }),
     onSuccess: refresh,
     onError: () => toast.error("Não foi possível atualizar o destaque."),
   });
