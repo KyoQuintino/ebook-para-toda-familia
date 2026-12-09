@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Link, NavLink } from "react-router-dom";
 import { BookOpenText, Lock, Menu, ShoppingBag } from "lucide-react";
+import { UserButton, Show } from "@clerk/react";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { cn } from "@/lib/utils";
@@ -47,6 +48,9 @@ export default function Header() {
         </nav>
 
         <div className="flex items-center gap-2">
+          <Show when="signed-in">
+            <UserButton />
+          </Show>
           <Link
             to="/painel"
             data-testid="painel-link"

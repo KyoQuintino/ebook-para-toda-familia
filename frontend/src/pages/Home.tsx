@@ -2,15 +2,16 @@ import { Link } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { motion } from "motion/react";
 import { ArrowRight, ShieldCheck, Sparkles } from "lucide-react";
+import { Badge } from "@/components/ui/badge";
 import { Button, buttonVariants } from "@/components/ui/button";
 import PageMeta from "@/components/PageMeta";
 import EbookCard from "@/components/EbookCard";
 import TestimonialCard from "@/components/TestimonialCard";
 import TrustBadges from "@/components/TrustBadges";
 import { apiGet } from "@/lib/api";
+import { formatDate } from "@/lib/format";
 import { CATEGORIES } from "@/lib/categories";
-import { FALLBACK_EBOOKS } from "@/lib/catalogFallback";
-import type { Ebook, Testimonial } from "@/lib/types";
+import type { Ebook, Novidade, Testimonial } from "@/lib/types";
 
 const HERO_IMG =
   "https://images.unsplash.com/photo-1714646793075-6dbfc604e664?crop=entropy&cs=srgb&fm=jpg&q=85";
@@ -32,16 +33,12 @@ export default function Home() {
     queryFn: () => apiGet<Testimonial[]>("/testimonials"),
     retry: false,
   });
-
-  const featuredBooks = [...FALLBACK_EBOOKS.filter((ebook) => ebook.featured), ...(featured.data ?? [])]
-    .reduce<Ebook[]>((items, ebook) => {
-      const index = items.findIndex((item) => item.title.toLocaleLowerCase("pt-BR") === ebook.title.toLocaleLowerCase("pt-BR"));
-      if (index >= 0) items[index] = { ...items[index], ...ebook, cover_url: ebook.cover_url || items[index].cover_url, hotmart_url: ebook.hotmart_url || items[index].hotmart_url };
-      else items.push(ebook);
-      return items;
-    }, [])
-    .filter((ebook) => ebook.featured)
-    .slice(0, 4);
+  const novidades = useQuery({
+    queryKey: ["novidades"],
+    queryFn: () => apiGet<Novidade[]>("/novidades"),
+    retry: false,
+    staleTime: 300_000,
+  });
 
   const openAssistant = () => window.dispatchEvent(new CustomEvent("assistant:open"));
 
@@ -96,7 +93,7 @@ export default function Home() {
             <TrustBadges tone="inverse" className="pt-2" />
           </motion.div>
 
-          {featuredBooks.length > 0 ? (
+          {featured.data && featured.data.length > 0 ? (
             <motion.div
               initial={{ opacity: 0, y: 24 }}
               animate={{ opacity: 1, y: 0 }}
@@ -104,18 +101,18 @@ export default function Home() {
               className="lg:ml-auto"
             >
               <Link
-                to={`/livro/${featuredBooks[0].id}`}
+                to={`/livro/${featured.data[0].id}`}
                 data-testid="hero-featured-card"
                 className="group block w-56 rounded-2xl border border-white/20 bg-white/10 p-3 shadow-2xl backdrop-blur-md transition-transform duration-300 hover:-translate-y-1"
               >
-                {featuredBooks[0].cover_url ? (
+                {featured.data[0].cover_url ? (
                   <img
-                    src={featuredBooks[0].cover_url}
-                    alt={`Capa do e-book ${featuredBooks[0].title}`}
+                    src={featured.data[0].cover_url}
+                    alt={`Capa do e-book ${featured.data[0].title}`}
                     className="aspect-[2/3] w-full rounded-xl object-cover"
                   />
                 ) : null}
-                <p className="mt-3 font-heading text-sm font-semibold text-white">{featuredBooks[0].title}</p>
+                <p className="mt-3 font-heading text-sm font-semibold text-white">{featured.data[0].title}</p>
                 <p className="text-xs text-white/70">Mais detalhes na loja →</p>
               </Link>
             </motion.div>
@@ -164,10 +161,10 @@ export default function Home() {
             </Link>
           </motion.div>
           <div className="mt-8 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
-            {featuredBooks.map((ebook) => (
+            {(featured.data ?? []).slice(0, 4).map((ebook) => (
               <EbookCard key={ebook.id} ebook={ebook} />
             ))}
-            {featured.isLoading && featuredBooks.length === 0
+            {featured.data
               ? null
               : [0, 1, 2, 3].map((i) => (
                   <div key={i} className="animate-pulse rounded-2xl bg-card">
@@ -224,6 +221,32 @@ export default function Home() {
           </div>
         </div>
       </section>
+
+      {/* Novidades (publicadas no Notion) */}
+      {novidades.data && novidades.data.length > 0 ? (
+        <section className="mx-auto max-w-7xl px-4 py-16 sm:px-6 md:py-20" data-testid="home-novidades">
+          <motion.div {...fadeUp} className="space-y-2">
+            <h2 className="font-heading text-3xl">Novidades da estante</h2>
+            <p className="text-muted-foreground">Lançamentos e promoções da loja.</p>
+          </motion.div>
+          <div className="mt-8 grid gap-6 md:grid-cols-3">
+            {novidades.data.slice(0, 3).map((n) => (
+              <article
+                key={n.id}
+                data-testid={`novidade-card-${n.id}`}
+                className="flex flex-col gap-3 rounded-2xl border border-stone-200/80 bg-card p-6"
+              >
+                <div className="flex items-center justify-between gap-2">
+                  {n.tipo ? <Badge variant="secondary">{n.tipo}</Badge> : <span />}
+                  {n.date ? <span className="text-xs text-muted-foreground">{formatDate(n.date)}</span> : null}
+                </div>
+                <h3 className="font-heading text-xl leading-snug">{n.title}</h3>
+                {n.resumo ? <p className="text-sm leading-relaxed text-muted-foreground">{n.resumo}</p> : null}
+              </article>
+            ))}
+          </div>
+        </section>
+      ) : null}
 
       {/* CTA final */}
       <section className="bg-primary">

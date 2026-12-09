@@ -1,3 +1,5 @@
+import { useEffect, useState } from "react";
+import { useAuth } from "@clerk/react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Check, Mail } from "lucide-react";
 import { toast } from "sonner";
@@ -8,16 +10,17 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 
 export default function MessagesPanel() {
+  const { getToken } = useAuth();
   const queryClient = useQueryClient();
   const { data: messages } = useQuery({
     queryKey: ["contact-messages"],
-    queryFn: async () => apiGet<ContactMessage[]>("/contact"),
+    queryFn: async () => apiGet<ContactMessage[]>("/contact", (await getToken()) ?? undefined),
     refetchInterval: 30_000,
   });
 
   const markRead = useMutation({
     mutationFn: async (message: ContactMessage) =>
-      apiPatch<ContactMessage>(`/contact/${message.id}/read`),
+      apiPatch<ContactMessage>(`/contact/${message.id}/read`, undefined, (await getToken()) ?? undefined),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["contact-messages"] });
       queryClient.invalidateQueries({ queryKey: ["admin-stats"] });

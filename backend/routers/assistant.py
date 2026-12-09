@@ -9,14 +9,7 @@ from datetime import datetime, timezone
 
 from fastapi import APIRouter
 from fastapi.responses import StreamingResponse
-# The Emergent LLM adapter is distributed privately by the platform and is not on PyPI.
-# Keep the rest of the API deployable outside that platform; the assistant reports a
-# clear service-unavailable message until the adapter is installed in the runtime.
-try:
-    from emergentintegrations.llm.chat import LlmChat, StreamDone, TextDelta, UserMessage
-except ImportError:  # pragma: no cover - depends on deployment environment
-    LlmChat = None
-    StreamDone = TextDelta = UserMessage = None
+from emergentintegrations.llm.chat import LlmChat, StreamDone, TextDelta, UserMessage
 
 from lib.db import db
 from models.ebook import ebook_from_doc
@@ -137,18 +130,6 @@ async def assistant_history(session_id: str):
 async def assistant_chat(body: ChatIn):
     docs = await db.ebooks.find({}, {"_id": 0}).to_list(200)
     system_message = SYSTEM_BASE + (_catalog_block(docs) or "(catálogo temporariamente vazio)")
-
-    if LlmChat is None:
-        async def unavailable_stream():
-            yield _sse({
-                "type": "error",
-                "detail": "O assistente de IA ainda não foi habilitado neste ambiente. A loja e o catálogo continuam disponíveis.",
-            })
-        return StreamingResponse(
-            unavailable_stream(),
-            media_type="text/event-stream",
-            headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no"},
-        )
 
     chat = LlmChat(
         api_key=os.environ["EMERGENT_LLM_KEY"],

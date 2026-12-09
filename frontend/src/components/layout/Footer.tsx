@@ -1,7 +1,9 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
+import { useMutation } from "@tanstack/react-query";
 import { BookOpenText, HeartHandshake, Instagram, Mail, Send, ShieldCheck, Zap } from "lucide-react";
 import { toast } from "sonner";
+import { apiPost } from "@/lib/api";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { NAV_LINKS } from "@/components/layout/Header";
@@ -24,13 +26,31 @@ const SEALS = [
 export default function Footer() {
   const [email, setEmail] = useState("");
 
+  const subscribeMutation = useMutation({
+    mutationFn: (value: string) =>
+      apiPost<{ status: string; message: string }>("/newsletter/subscribe", { email: value }),
+    onSuccess: (data) => {
+      setEmail("");
+      toast.success("Inscrição registrada!", {
+        description:
+          data.status === "pending"
+            ? "Confirme a inscrição pelo e-mail que você vai receber."
+            : "Você receberá as dicas de leitura em família no seu e-mail.",
+      });
+    },
+    onError: () => {
+      toast.error("Não foi possível inscrever agora.", {
+        description: "Tente novamente em instantes.",
+      });
+    },
+  });
+
   const subscribe = () => {
     if (!email.includes("@")) {
       toast.error("Digite um e-mail válido para receber as dicas de leitura.");
       return;
     }
-    setEmail("");
-    toast.success("Inscrição confirmada!", { description: "Você receberá dicas de leitura em família no seu e-mail." });
+    subscribeMutation.mutate(email);
   };
 
   return (
@@ -96,7 +116,7 @@ export default function Footer() {
                   className="border-white/20 bg-white/10 text-white placeholder:text-white/40"
                   onKeyDown={(e) => e.key === "Enter" && subscribe()}
                 />
-                <Button size="icon" onClick={subscribe} data-testid="newsletter-submit-button" aria-label="Assinar boletim">
+                <Button size="icon" onClick={subscribe} disabled={subscribeMutation.isPending} data-testid="newsletter-submit-button" aria-label="Assinar boletim">
                   <Send className="size-4" />
                 </Button>
               </div>

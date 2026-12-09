@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { useAuth } from "@clerk/react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Save } from "lucide-react";
 import { toast } from "sonner";
@@ -10,6 +11,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 
 export default function SettingsPanel() {
+  const { getToken } = useAuth();
   const queryClient = useQueryClient();
   const { data: settings } = useQuery({
     queryKey: ["settings"],
@@ -23,6 +25,7 @@ export default function SettingsPanel() {
 
   const save = useMutation({
     mutationFn: async (body: SiteSettings) => {
+      const token = (await getToken()) ?? undefined;
       return apiPut<SiteSettings>(
         "/settings",
         {
@@ -31,8 +34,10 @@ export default function SettingsPanel() {
           whatsapp: body.whatsapp,
           email: body.email,
           instagram: body.instagram,
+          spreadsheet_url: body.spreadsheet_url,
           videos: body.videos,
         },
+        token,
       );
     },
     onSuccess: () => {
@@ -107,6 +112,24 @@ export default function SettingsPanel() {
               data-testid="settings-instagram-input"
             />
           </div>
+        </div>
+      </section>
+
+      <section className="space-y-4 rounded-2xl border border-stone-200/80 bg-card p-6" data-testid="settings-sheets-section">
+        <h3 className="font-heading text-lg font-semibold">Planilha de catálogo (Google Sheets)</h3>
+        <p className="text-sm text-muted-foreground">
+          Cole o link da planilha usada para sincronizar o catálogo. Colunas esperadas: id, titulo, autor, categoria,
+          faixa_etaria, preco, link_hotmart, capa_url, destaque, paginas, formato, sinopse, descricao.
+        </p>
+        <div className="space-y-1.5">
+          <Label htmlFor="settings-spreadsheet">Link da planilha</Label>
+          <Input
+            id="settings-spreadsheet"
+            value={form.spreadsheet_url}
+            onChange={(e) => setForm({ ...form, spreadsheet_url: e.target.value })}
+            placeholder="https://docs.google.com/spreadsheets/d/…"
+            data-testid="settings-spreadsheet-input"
+          />
         </div>
       </section>
 

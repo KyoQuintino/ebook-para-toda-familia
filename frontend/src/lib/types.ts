@@ -35,7 +35,23 @@ export interface SiteSettings {
   whatsapp: string;
   email: string;
   instagram: string;
+  spreadsheet_url: string;
   videos: VideoItem[];
+}
+
+export interface Novidade {
+  id: string;
+  title: string;
+  date: string | null;
+  tipo: string | null;
+  resumo: string;
+}
+
+export interface SheetSyncResult {
+  mode: "import" | "export";
+  criados?: number;
+  atualizados?: number;
+  rows?: number;
 }
 
 export interface Testimonial {
