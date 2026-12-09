@@ -70,7 +70,7 @@ export default function Livro() {
             </div>
             <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
               <CheckoutButton ebook={ebook} label="Comprar e-book" size="lg" className="flex-1 sm:flex-none" />
-              <span className="text-sm text-muted-foreground">{ebook.hotmart_url ? "Pagamento processado pela Hotmart" : "Link de compra ainda não cadastrado"}</span>
+              <span className="text-sm text-muted-foreground">{(ebook.hotmart_url || ebook.kiwify_url) ? "Checkout disponível" : "Link de compra ainda não cadastrado"}</span>
             </div>
             <TrustBadges />
           </div>
