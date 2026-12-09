@@ -1,5 +1,5 @@
 import { Link } from "react-router-dom";
-import { BookOpenText, HeartHandshake, Instagram, Mail, ShieldCheck, Zap } from "lucide-react";
+import { BookOpenText, HeartHandshake, ShieldCheck, Zap } from "lucide-react";
 import { NAV_LINKS } from "@/components/layout/Header";
 
 const SITE_LINKS = [
@@ -63,10 +63,8 @@ export default function Footer() {
           <div className="space-y-5">
             <div>
               <h3 className="font-heading text-sm font-semibold uppercase tracking-wider text-white/90">Fale com a loja</h3>
-              <p className="mt-3 text-sm text-white/70">Dúvidas sobre os e-books ou sobre uma compra? Envie uma mensagem por e-mail.</p>
-              <a href="mailto:contato@ebookparatodafamilia.com.br" className="mt-3 inline-flex items-center gap-2 text-sm text-white hover:underline">
-                <Mail className="size-4" aria-hidden /> contato@ebookparatodafamilia.com.br
-              </a>
+              <p className="mt-3 text-sm text-white/70">Consulte as perguntas frequentes ou acesse a loja para encontrar os detalhes de cada e-book.</p>
+              <Link to="/faq" className="mt-3 inline-flex items-center text-sm text-white hover:underline">Acessar perguntas frequentes →</Link>
             </div>
             <p className="text-sm text-white/70"><Instagram className="mr-2 inline size-4" aria-hidden />@ebookparatodafamilia</p>
           </div>
