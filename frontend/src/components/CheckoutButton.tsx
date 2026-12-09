@@ -12,14 +12,15 @@ interface CheckoutButtonProps {
 }
 
 export default function CheckoutButton({ ebook, label = "Comprar e-book", size = "default", className }: CheckoutButtonProps) {
+  const checkoutUrl = ebook.hotmart_url || ebook.kiwify_url;
   const handleClick = () => {
-    if (!ebook.hotmart_url) {
+    if (!checkoutUrl) {
       toast.info("Compra ainda não disponível", {
         description: "O link de pagamento deste título ainda não foi cadastrado.",
       });
       return;
     }
-    window.open(ebook.hotmart_url, "_blank", "noopener,noreferrer");
+    window.open(checkoutUrl, "_blank", "noopener,noreferrer");
   };
 
   return (
