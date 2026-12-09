@@ -1,13 +1,12 @@
 import { Link } from "react-router-dom";
 import { motion } from "motion/react";
-import { ArrowRight, ShieldCheck, Sparkles } from "lucide-react";
+import { ArrowRight, ShieldCheck } from "lucide-react";
 import { buttonVariants } from "@/components/ui/button";
 import PageMeta from "@/components/PageMeta";
 import EbookCard from "@/components/EbookCard";
 import TrustBadges from "@/components/TrustBadges";
 import { CATEGORIES } from "@/lib/categories";
 import { FALLBACK_EBOOKS } from "@/lib/catalogFallback";
-import type { Ebook } from "@/lib/types";
 
 const HERO_IMG =
   "https://images.unsplash.com/photo-1714646793075-6dbfc604e664?crop=entropy&cs=srgb&fm=jpg&q=85";
