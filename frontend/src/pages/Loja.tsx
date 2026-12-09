@@ -10,6 +10,7 @@ import { cn } from "@/lib/utils";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import type { Ebook } from "@/lib/types";
+import { FALLBACK_EBOOKS } from "@/lib/catalogFallback";
 
 type Sort = "relevancia" | "preco-asc" | "preco-desc" | "titulo";
 
@@ -24,8 +25,9 @@ export default function Loja() {
     queryFn: () => apiGet<Ebook[]>("/ebooks"),
   });
 
+  const catalog = data && data.length > 0 ? data : FALLBACK_EBOOKS;
   const filtered = (() => {
-    let list = [...(data ?? [])];
+    let list = [...catalog];
     if (categoria !== "todos") list = list.filter((e) => e.category === categoria);
     const term = q.trim().toLowerCase();
     if (term) {
@@ -109,12 +111,12 @@ export default function Loja() {
         </div>
       </div>
 
-      {isError ? (
+      {isError && catalog.length === 0 ? (
         <p className="mt-12 rounded-2xl border border-stone-200 bg-card p-6 text-sm text-muted-foreground" data-testid="store-error">
           Não foi possível carregar o catálogo agora. Atualize a página em instantes — a navegação continua
           funcionando.
         </p>
-      ) : filtered.length === 0 && data ? (
+      ) : filtered.length === 0 ? (
         <div className="mt-12 flex flex-col items-center gap-3 rounded-2xl border border-dashed border-stone-300 p-12 text-center" data-testid="store-empty">
           <SearchX className="size-8 text-muted-foreground" aria-hidden />
           <p className="font-heading text-lg font-semibold">Nenhum e-book encontrado</p>
@@ -124,7 +126,7 @@ export default function Loja() {
         </div>
       ) : (
         <div className="mt-10 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4" data-testid="store-grid">
-          {data
+          {catalog.length > 0
             ? filtered.map((ebook) => <EbookCard key={ebook.id} ebook={ebook} />)
             : [0, 1, 2, 3, 4, 5, 6, 7].map((i) => (
                 <div key={i} className="animate-pulse rounded-2xl bg-card">
