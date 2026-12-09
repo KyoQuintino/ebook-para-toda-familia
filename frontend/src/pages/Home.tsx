@@ -1,16 +1,13 @@
 import { Link } from "react-router-dom";
-import { useQuery } from "@tanstack/react-query";
 import { motion } from "motion/react";
 import { ArrowRight, ShieldCheck, Sparkles } from "lucide-react";
-import { Button, buttonVariants } from "@/components/ui/button";
+import { buttonVariants } from "@/components/ui/button";
 import PageMeta from "@/components/PageMeta";
 import EbookCard from "@/components/EbookCard";
-import TestimonialCard from "@/components/TestimonialCard";
 import TrustBadges from "@/components/TrustBadges";
-import { apiGet } from "@/lib/api";
 import { CATEGORIES } from "@/lib/categories";
 import { FALLBACK_EBOOKS } from "@/lib/catalogFallback";
-import type { Ebook, Testimonial } from "@/lib/types";
+import type { Ebook } from "@/lib/types";
 
 const HERO_IMG =
   "https://images.unsplash.com/photo-1714646793075-6dbfc604e664?crop=entropy&cs=srgb&fm=jpg&q=85";
@@ -23,27 +20,7 @@ const fadeUp = {
 };
 
 export default function Home() {
-  const featured = useQuery({
-    queryKey: ["ebooks", { destaque: true }],
-    queryFn: () => apiGet<Ebook[]>("/ebooks?destaque=true"),
-  });
-  const testimonials = useQuery({
-    queryKey: ["testimonials"],
-    queryFn: () => apiGet<Testimonial[]>("/testimonials"),
-    retry: false,
-  });
-
-  const featuredBooks = [...FALLBACK_EBOOKS.filter((ebook) => ebook.featured), ...(featured.data ?? [])]
-    .reduce<Ebook[]>((items, ebook) => {
-      const index = items.findIndex((item) => item.title.toLocaleLowerCase("pt-BR") === ebook.title.toLocaleLowerCase("pt-BR"));
-      if (index >= 0) items[index] = { ...items[index], ...ebook, cover_url: ebook.cover_url || items[index].cover_url, hotmart_url: ebook.hotmart_url || items[index].hotmart_url };
-      else items.push(ebook);
-      return items;
-    }, [])
-    .filter((ebook) => ebook.featured)
-    .slice(0, 4);
-
-  const openAssistant = () => window.dispatchEvent(new CustomEvent("assistant:open"));
+  const featuredBooks = FALLBACK_EBOOKS.filter((ebook) => ebook.featured).slice(0, 4);
 
   return (
     <div>
@@ -69,29 +46,20 @@ export default function Home() {
           >
             <span className="inline-flex items-center gap-2 rounded-full border border-white/25 bg-white/10 px-3 py-1 text-xs backdrop-blur">
               <ShieldCheck className="size-4 text-green-400" aria-hidden />
-              E-books entregues por e-mail em segundos
+              Uma estante digital para sua família
             </span>
             <h1 className="font-heading text-4xl leading-[1.1] sm:text-5xl lg:text-[3.25rem]">
               Histórias que juntam a família na mesma página.
             </h1>
             <p className="max-w-xl text-base leading-relaxed text-white/80 sm:text-lg">
-              E-books infantis, contos, aventuras juvenis e guias para pais — com compra segura via Hotmart, acesso
-              imediato em PDF e ePub e garantia incondicional de 7 dias.
+              E-books infantis, contos, aventuras juvenis e guias para pais — com opções de leitura para diferentes momentos e interesses.
             </p>
             <div className="flex flex-wrap gap-3">
               <Link to="/loja" data-testid="hero-cta-loja" className={buttonVariants({ size: "lg" })}>
                 Ver Coleção
                 <ArrowRight className="size-4" aria-hidden />
               </Link>
-              <button
-                type="button"
-                onClick={openAssistant}
-                data-testid="hero-cta-assistente"
-                className="inline-flex h-11 items-center justify-center gap-2 rounded-lg border border-white/30 bg-white/10 px-6 text-sm font-medium text-white backdrop-blur transition-colors hover:bg-white/20 active:scale-[0.98]"
-              >
-                <Sparkles className="size-4" aria-hidden />
-                Pedir uma recomendação
-              </button>
+
             </div>
             <TrustBadges tone="inverse" className="pt-2" />
           </motion.div>
@@ -167,60 +135,7 @@ export default function Home() {
             {featuredBooks.map((ebook) => (
               <EbookCard key={ebook.id} ebook={ebook} />
             ))}
-            {featured.isLoading && featuredBooks.length === 0
-              ? null
-              : [0, 1, 2, 3].map((i) => (
-                  <div key={i} className="animate-pulse rounded-2xl bg-card">
-                    <div className="aspect-[2/3] rounded-t-2xl bg-stone-200" />
-                    <div className="space-y-2 p-4">
-                      <div className="h-3 w-1/3 rounded bg-stone-200" />
-                      <div className="h-4 w-3/4 rounded bg-stone-200" />
-                    </div>
-                  </div>
-                ))}
-          </div>
-        </div>
-      </section>
 
-      {/* Assistente */}
-      <section className="mx-auto max-w-7xl px-4 py-16 sm:px-6 md:py-20">
-        <motion.div
-          {...fadeUp}
-          className="flex flex-col items-start gap-6 rounded-3xl border border-stone-200/80 bg-card p-8 md:flex-row md:items-center md:p-10"
-        >
-          <span className="flex size-14 shrink-0 items-center justify-center rounded-2xl bg-primary/10 text-primary">
-            <Sparkles className="size-7" aria-hidden />
-          </span>
-          <div className="flex-1 space-y-2">
-            <h2 className="font-heading text-2xl md:text-3xl">Não sabe por onde começar?</h2>
-            <p className="max-w-2xl text-muted-foreground">
-              Converse com o Assistente de Leitura Familiar: ele pergunta a idade, o momento e os gostos da sua
-              criança, e recomenda o e-book perfeito em segundos.
-            </p>
-          </div>
-          <Button size="lg" onClick={openAssistant} data-testid="home-assistant-cta" className="gap-2">
-            <Sparkles className="size-4" aria-hidden />
-            Conhecer o Assistente
-          </Button>
-        </motion.div>
-      </section>
-
-      {/* Depoimentos */}
-      <section className="bg-secondary/60 py-16 md:py-20">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6">
-          <motion.div {...fadeUp} className="space-y-2">
-            <h2 className="font-heading text-3xl">Famílias que já leem juntos</h2>
-            <p className="text-muted-foreground">Histórias reais de quem transformou a rotina com um e-book.</p>
-          </motion.div>
-          <div className="mt-8 grid gap-6 md:grid-cols-3">
-            {(testimonials.data ?? []).slice(0, 3).map((t) => (
-              <TestimonialCard key={t.id} testimonial={t} />
-            ))}
-          </div>
-          <div className="mt-8">
-            <Link to="/depoimentos" data-testid="home-testimonials-link" className="text-sm font-medium text-primary hover:underline">
-              Ler todos os depoimentos →
-            </Link>
           </div>
         </div>
       </section>
