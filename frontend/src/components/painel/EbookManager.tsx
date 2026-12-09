@@ -1,5 +1,4 @@
 import { useState } from "react";
-import { useAuth } from "@clerk/react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Pencil, Plus, Star, Trash2 } from "lucide-react";
 import { toast } from "sonner";
@@ -33,7 +32,6 @@ const emptyForm = {
 };
 
 export default function EbookManager() {
-  const { getToken } = useAuth();
   const queryClient = useQueryClient();
   const { data: ebooks } = useQuery({ queryKey: ["ebooks"], queryFn: () => apiGet<Ebook[]>("/ebooks") });
 
@@ -49,9 +47,8 @@ export default function EbookManager() {
 
   const save = useMutation({
     mutationFn: async () => {
-      const token = (await getToken()) ?? undefined;
       const body = { ...form, price: Number(form.price), pages: Number(form.pages) };
-      return editing ? apiPut<Ebook>(`/ebooks/${editing.id}`, body, token) : apiPost<Ebook>("/ebooks", body, token);
+      return editing ? apiPut<Ebook>(`/ebooks/${editing.id}`, body) : apiPost<Ebook>("/ebooks", body);
     },
     onSuccess: () => {
       toast.success(editing ? "E-book atualizado!" : "E-book publicado na loja!");
@@ -62,7 +59,7 @@ export default function EbookManager() {
   });
 
   const remove = useMutation({
-    mutationFn: async (target: Ebook) => apiDelete(`/ebooks/${target.id}`, (await getToken()) ?? undefined),
+    mutationFn: async (target: Ebook) => apiDelete(`/ebooks/${target.id}`, undefined),
     onSuccess: () => {
       toast.success("E-book removido da estante.");
       setDeleteTarget(null);
@@ -73,7 +70,7 @@ export default function EbookManager() {
 
   const toggleFeatured = useMutation({
     mutationFn: async (ebook: Ebook) =>
-      apiPut<Ebook>(`/ebooks/${ebook.id}`, { featured: !ebook.featured }, (await getToken()) ?? undefined),
+      apiPut<Ebook>(`/ebooks/${ebook.id}`, { featured: !ebook.featured }),
     onSuccess: refresh,
     onError: () => toast.error("Não foi possível atualizar o destaque."),
   });

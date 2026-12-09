@@ -3,7 +3,7 @@ import { useQuery } from "@tanstack/react-query";
 import { ArrowLeft, BookOpen, FileText, Shapes, Users } from "lucide-react";
 import PageMeta from "@/components/PageMeta";
 import EbookCard from "@/components/EbookCard";
-import CheckoutButton, { trackCheckoutClick } from "@/components/CheckoutButton";
+import CheckoutButton from "@/components/CheckoutButton";
 import TrustBadges from "@/components/TrustBadges";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -58,7 +58,7 @@ export default function Livro() {
   const related = (all ?? []).filter((e) => e.category === ebook.category && e.id !== ebook.id).slice(0, 3);
   const meta = [
     { icon: FileText, label: "Formato", value: ebook.file_format },
-    { icon: BookOpen, label: "Páginas", value: `${ebook.pages} páginas` },
+    { icon: BookOpen, label: "Páginas", value: ebook.pages > 0 ? `${ebook.pages} páginas` : "A confirmar" },
     { icon: Users, label: "Para quem", value: ebook.age_range || "Todas as idades" },
     { icon: Shapes, label: "Categoria", value: ebook.category },
   ];
@@ -130,14 +130,11 @@ export default function Livro() {
                 size="lg"
                 className="flex-1 sm:flex-none"
               />
-              <button
-                type="button"
-                onClick={() => trackCheckoutClick(ebook.id)}
-                className="text-sm text-muted-foreground underline-offset-2 hover:underline"
-                data-testid="livro-hotmart-note"
-              >
-                Pagamento processado pela Hotmart
-              </button>
+              {ebook.hotmart_url ? (
+                <span className="text-sm text-muted-foreground">Pagamento processado pela Hotmart</span>
+              ) : (
+                <span className="text-sm text-muted-foreground">Checkout em preparação — compra ainda não disponível</span>
+              )}
             </div>
             <TrustBadges />
           </div>
