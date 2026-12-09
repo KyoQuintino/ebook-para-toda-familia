@@ -11,8 +11,6 @@ import Depoimentos from "@/pages/Depoimentos";
 import Videos from "@/pages/Videos";
 import Faq from "@/pages/Faq";
 import Contato from "@/pages/Contato";
-import Painel from "@/pages/Painel";
-import SignInPage from "@/pages/SignInPage";
 
 export default function App() {
   return (
@@ -29,10 +27,8 @@ export default function App() {
           <Route path="/videos" element={<Videos />} />
           <Route path="/faq" element={<Faq />} />
           <Route path="/contato" element={<Contato />} />
-          <Route path="/painel" element={<Painel />} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Route>
-        <Route path="/sign-in/*" element={<SignInPage />} />
       </Routes>
       <Toaster position="bottom-right" richColors />
     </>
