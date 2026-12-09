@@ -11,22 +11,26 @@ import { apiGet } from "@/lib/api";
 import { brl } from "@/lib/format";
 import { ApiError } from "@/lib/api";
 import type { Ebook } from "@/lib/types";
+import { FALLBACK_EBOOKS } from "@/lib/catalogFallback";
 
 export default function Livro() {
   const { id } = useParams<{ id: string }>();
 
-  const { data: ebook, isError, error } = useQuery({
+  const { data: apiEbook, isError, error } = useQuery({
     queryKey: ["ebook", id],
     queryFn: () => apiGet<Ebook>(`/ebooks/${id}`),
     retry: false,
   });
 
-  const { data: all } = useQuery({
+  const { data: apiAll } = useQuery({
     queryKey: ["ebooks"],
     queryFn: () => apiGet<Ebook[]>("/ebooks"),
   });
 
-  if (isError && error instanceof ApiError && error.status === 404) {
+  const ebook = apiEbook ?? FALLBACK_EBOOKS.find((item) => item.id === id);
+  const all = apiAll && apiAll.length > 0 ? apiAll : FALLBACK_EBOOKS;
+
+  if (!ebook && isError && error instanceof ApiError && error.status === 404) {
     return (
       <div className="mx-auto flex max-w-2xl flex-col items-center gap-4 px-4 py-24 text-center">
         <PageMeta title="E-book não encontrado" />
