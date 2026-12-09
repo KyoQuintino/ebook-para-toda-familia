@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, type FormEvent } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { BookOpenText } from "lucide-react";
 import { apiPost } from "@/lib/api";
@@ -10,7 +10,7 @@ export default function SignInPage() {
   const [email,setEmail]=useState(""); const [password,setPassword]=useState("");
   const [busy,setBusy]=useState(false); const [error,setError]=useState("");
   const navigate=useNavigate();
-  async function submit(e: React.FormEvent) {
+  async function submit(e: FormEvent) {
     e.preventDefault(); setBusy(true); setError("");
     try { await apiPost("/auth/login",{email,password}); navigate("/painel",{replace:true}); }
     catch { setError("E-mail ou senha inválidos, ou acesso ainda não configurado."); }
