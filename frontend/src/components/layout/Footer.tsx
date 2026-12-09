@@ -9,10 +9,7 @@ import { NAV_LINKS } from "@/components/layout/Header";
 const SITE_LINKS = [
   { to: "/sobre", label: "Sobre" },
   { to: "/galeria", label: "Galeria" },
-  { to: "/depoimentos", label: "Depoimentos" },
-  { to: "/videos", label: "Vídeos" },
   { to: "/faq", label: "Perguntas Frequentes" },
-  { to: "/painel", label: "Painel" },
 ];
 
 const SEALS = [
@@ -80,39 +77,15 @@ export default function Footer() {
 
           <div className="space-y-5">
             <div>
-              <h3 className="font-heading text-sm font-semibold uppercase tracking-wider text-white/90">
-                Dicas de leitura em família
-              </h3>
-              <p className="mt-3 text-sm text-white/70">
-                Uma ideia de história e um ritual de leitura por semana, direto no seu e-mail.
-              </p>
-              <div className="mt-3 flex gap-2">
-                <Input
-                  type="email"
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  placeholder="seu@email.com.br"
-                  data-testid="newsletter-input"
-                  className="border-white/20 bg-white/10 text-white placeholder:text-white/40"
-                  onKeyDown={(e) => e.key === "Enter" && subscribe()}
-                />
-                <Button size="icon" onClick={subscribe} data-testid="newsletter-submit-button" aria-label="Assinar boletim">
-                  <Send className="size-4" />
-                </Button>
-              </div>
+              <h3 className="font-heading text-sm font-semibold uppercase tracking-wider text-white/90">Fale com a loja</h3>
+              <p className="mt-3 text-sm text-white/70">Dúvidas sobre os e-books ou sobre uma compra? Envie uma mensagem por e-mail.</p>
+              <a href="mailto:contato@ebookparatodafamilia.com.br" className="mt-3 inline-flex items-center gap-2 text-sm text-white hover:underline">
+                <Mail className="size-4" aria-hidden /> contato@ebookparatodafamilia.com.br
+              </a>
             </div>
-            <ul className="space-y-2 text-sm text-white/70">
-              <li className="flex items-center gap-2">
-                <Mail className="size-4 text-white/50" aria-hidden />
-                contato@ebookparatodafamilia.com.br
-              </li>
-              <li className="flex items-center gap-2">
-                <Instagram className="size-4 text-white/50" aria-hidden />
-                @ebookparatodafamilia
-              </li>
-            </ul>
+            <p className="text-sm text-white/70"><Instagram className="mr-2 inline size-4" aria-hidden />@ebookparatodafamilia</p>
           </div>
-        </div>
+div>
 
         <div className="mt-12 flex flex-wrap items-center gap-x-8 gap-y-3 border-t border-white/10 pt-8">
           {SEALS.map(({ icon: Icon, label }) => (
