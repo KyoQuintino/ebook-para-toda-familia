@@ -28,15 +28,15 @@ const FAQS = [
   },
   {
     q: "Os e-books servem para presentear?",
-    a: "Servem e muito! Você pode presentear baixando o arquivo e enviando para quem você ama — ou presenteando com uma indicação: nosso assistente ajuda a escolher o título perfeito para cada idade.",
+    a: "Servem e muito! Você pode presentear baixando o arquivo e enviando para quem você ama — ou presenteando com uma indicação: consulte a descrição de cada título na loja para escolher a leitura.",
   },
   {
     q: "Vocês oferecem descontos para escolas ou entidades?",
-    a: "Sim, temos condições especiais para escolas, bibliotecas comunitárias e ONGs. Fale conosco pela página de Contato descrevendo sua necessidade e retornaremos em até 1 dia útil.",
+    a: "Sim, temos condições especiais para escolas, bibliotecas comunitárias e ONGs. Consulte as informações disponíveis na loja antes de concluir sua compra.",
   },
   {
     q: "Não encontrei a resposta que procurava. E agora?",
-    a: "Estamos à disposição! Acesse a página de Contato e envie sua pergunta — respondemos rapidamente, com prazer de virar conversa.",
+    a: "Estamos à disposição! Acesse a loja e consulte as informações disponíveis em cada título.",
   },
 ];
 
@@ -89,10 +89,10 @@ export default function Faq() {
         <HeartHandshake className="size-8 text-primary" aria-hidden />
         <h2 className="font-heading text-2xl">Ainda tem dúvida?</h2>
         <p className="max-w-md text-sm text-muted-foreground">
-          Escreva para a gente — adoramos conversar sobre leitura em família, presentes e parcerias.
+          Explore a loja para conhecer os títulos disponíveis e seus detalhes.
         </p>
-        <Link to="/contato" data-testid="faq-contact-link" className="text-sm font-medium text-primary hover:underline">
-          Ir para a página de Contato →
+        <Link to="/loja" data-testid="faq-contact-link" className="text-sm font-medium text-primary hover:underline">
+          Ir para a loja →
         </Link>
       </div>
     </div>

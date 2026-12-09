@@ -1,18 +1,11 @@
-import { useState } from "react";
 import { Link } from "react-router-dom";
-import { BookOpenText, HeartHandshake, Instagram, Mail, Send, ShieldCheck, Zap } from "lucide-react";
-import { toast } from "sonner";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
+import { BookOpenText, HeartHandshake, ShieldCheck, Zap } from "lucide-react";
 import { NAV_LINKS } from "@/components/layout/Header";
 
 const SITE_LINKS = [
   { to: "/sobre", label: "Sobre" },
   { to: "/galeria", label: "Galeria" },
-  { to: "/depoimentos", label: "Depoimentos" },
-  { to: "/videos", label: "Vídeos" },
   { to: "/faq", label: "Perguntas Frequentes" },
-  { to: "/painel", label: "Painel" },
 ];
 
 const SEALS = [
@@ -22,17 +15,6 @@ const SEALS = [
 ];
 
 export default function Footer() {
-  const [email, setEmail] = useState("");
-
-  const subscribe = () => {
-    if (!email.includes("@")) {
-      toast.error("Digite um e-mail válido para receber as dicas de leitura.");
-      return;
-    }
-    setEmail("");
-    toast.success("Inscrição confirmada!", { description: "Você receberá dicas de leitura em família no seu e-mail." });
-  };
-
   return (
     <footer className="bg-[#1C1917] text-[#FAF7F2]">
       <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6">
@@ -80,37 +62,11 @@ export default function Footer() {
 
           <div className="space-y-5">
             <div>
-              <h3 className="font-heading text-sm font-semibold uppercase tracking-wider text-white/90">
-                Dicas de leitura em família
-              </h3>
-              <p className="mt-3 text-sm text-white/70">
-                Uma ideia de história e um ritual de leitura por semana, direto no seu e-mail.
-              </p>
-              <div className="mt-3 flex gap-2">
-                <Input
-                  type="email"
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  placeholder="seu@email.com.br"
-                  data-testid="newsletter-input"
-                  className="border-white/20 bg-white/10 text-white placeholder:text-white/40"
-                  onKeyDown={(e) => e.key === "Enter" && subscribe()}
-                />
-                <Button size="icon" onClick={subscribe} data-testid="newsletter-submit-button" aria-label="Assinar boletim">
-                  <Send className="size-4" />
-                </Button>
-              </div>
+              <h3 className="font-heading text-sm font-semibold uppercase tracking-wider text-white/90">Fale com a loja</h3>
+              <p className="mt-3 text-sm text-white/70">Consulte as perguntas frequentes ou acesse a loja para encontrar os detalhes de cada e-book.</p>
+              <Link to="/faq" className="mt-3 inline-flex items-center text-sm text-white hover:underline">Acessar perguntas frequentes →</Link>
             </div>
-            <ul className="space-y-2 text-sm text-white/70">
-              <li className="flex items-center gap-2">
-                <Mail className="size-4 text-white/50" aria-hidden />
-                contato@ebookparatodafamilia.com.br
-              </li>
-              <li className="flex items-center gap-2">
-                <Instagram className="size-4 text-white/50" aria-hidden />
-                @ebookparatodafamilia
-              </li>
-            </ul>
+            <p className="text-sm text-white/70"><Instagram className="mr-2 inline size-4" aria-hidden />@ebookparatodafamilia</p>
           </div>
         </div>
 
