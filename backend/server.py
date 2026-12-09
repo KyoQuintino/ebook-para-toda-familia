@@ -17,6 +17,7 @@ load_dotenv(ROOT_DIR / '.env')
 
 # MongoDB connection
 from lib.db import client, db, ensure_indexes
+from lib.catalog_seed import seed_catalog
 
 from routers import admin, assistant, auth, contact, ebooks, site_settings, testimonials, users
 
@@ -25,6 +26,7 @@ from routers import admin, assistant, auth, contact, ebooks, site_settings, test
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     app.state.index_task = asyncio.create_task(ensure_indexes())  # background: a big index build must not block boot
+    await seed_catalog()
     yield
     app.state.index_task.cancel()  # stop a build still running before its client closes
     with suppress(asyncio.CancelledError):
