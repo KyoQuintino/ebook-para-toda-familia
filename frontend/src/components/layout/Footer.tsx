@@ -1,9 +1,5 @@
-import { useState } from "react";
 import { Link } from "react-router-dom";
-import { BookOpenText, HeartHandshake, Instagram, Mail, Send, ShieldCheck, Zap } from "lucide-react";
-import { toast } from "sonner";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
+import { BookOpenText, HeartHandshake, Instagram, Mail, ShieldCheck, Zap } from "lucide-react";
 import { NAV_LINKS } from "@/components/layout/Header";
 
 const SITE_LINKS = [
@@ -19,17 +15,6 @@ const SEALS = [
 ];
 
 export default function Footer() {
-  const [email, setEmail] = useState("");
-
-  const subscribe = () => {
-    if (!email.includes("@")) {
-      toast.error("Digite um e-mail válido para receber as dicas de leitura.");
-      return;
-    }
-    setEmail("");
-    toast.success("Inscrição confirmada!", { description: "Você receberá dicas de leitura em família no seu e-mail." });
-  };
-
   return (
     <footer className="bg-[#1C1917] text-[#FAF7F2]">
       <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6">
@@ -85,7 +70,7 @@ export default function Footer() {
             </div>
             <p className="text-sm text-white/70"><Instagram className="mr-2 inline size-4" aria-hidden />@ebookparatodafamilia</p>
           </div>
-div>
+        </div>
 
         <div className="mt-12 flex flex-wrap items-center gap-x-8 gap-y-3 border-t border-white/10 pt-8">
           {SEALS.map(({ icon: Icon, label }) => (
