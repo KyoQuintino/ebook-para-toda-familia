@@ -1,12 +1,25 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
-import { useQuery } from "@tanstack/react-query";
 import { ArrowRight, PlayCircle } from "lucide-react";
 import { buttonVariants } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import PageMeta from "@/components/PageMeta";
-import { apiGet } from "@/lib/api";
-import type { SiteSettings, VideoItem } from "@/lib/types";
+
+type VideoItem = {
+  id: string;
+  title: string;
+  description: string;
+  url: string;
+};
+
+const videos: VideoItem[] = [
+  {
+    id: "viver-em-paz",
+    title: "Viver em Paz para Morrer em Paz",
+    description: "Uma mensagem em vídeo para refletir sobre a vida, a paz e o que realmente importa.",
+    url: "https://raw.githubusercontent.com/KyoQuintino/v-deos/main/viver_em_paz_reels_final.mp4",
+  },
+];
 
 // Converte links do YouTube (watch, youtu.be, shorts) em URLs de embed.
 function toEmbed(url: string): string | null {
@@ -28,21 +41,18 @@ function toEmbed(url: string): string | null {
   }
 }
 
+function isMp4(url: string): boolean {
+  return /\\.mp4(?:$|[?#])/i.test(url);
+}
+
 export default function Videos() {
   const [active, setActive] = useState<VideoItem | null>(null);
-  const { data: settings, isError } = useQuery({
-    queryKey: ["settings"],
-    queryFn: () => apiGet<SiteSettings>("/settings"),
-    retry: false,
-  });
-
-  const videos = settings?.videos ?? [];
 
   return (
     <div>
       <PageMeta
         title="Vídeos"
-        description="Trailers, dicas de mediação de leitura e rituais de história em vídeo para famílias leitoras."
+        description="Assista aos vídeos e conteúdos especiais da nossa coleção."
       />
 
       <section className="bg-secondary/60 py-16 md:py-20">
@@ -50,65 +60,40 @@ export default function Videos() {
           <p className="text-sm font-medium uppercase tracking-widest text-primary">Vídeos</p>
           <h1 className="font-heading text-4xl md:text-5xl">Histórias em movimento.</h1>
           <p className="max-w-2xl text-lg text-muted-foreground">
-            Trailers da coleção, dicas de mediação de leitura e rituais de boa noite — para assistir antes de ler.
+            Vídeos e mensagens especiais para assistir e compartilhar.
           </p>
         </div>
       </section>
 
       <section className="mx-auto max-w-7xl px-4 py-16 sm:px-6">
-        {isError ? (
-          <p className="rounded-2xl border border-stone-200 bg-card p-6 text-sm text-muted-foreground" data-testid="videos-error">
-            Não foi possível carregar os vídeos agora — tente novamente em instantes.
-          </p>
-        ) : videos.length === 0 ? (
-          <div className="rounded-2xl border border-dashed border-stone-300 p-12 text-center" data-testid="videos-empty">
-            <p className="font-heading text-lg font-semibold">Os vídeos chegam em breve.</p>
-            <p className="mt-1 text-sm text-muted-foreground">
-              Enquanto isso, conheça a coleção completa na loja.
-            </p>
-          </div>
-        ) : (
-          <div className="grid gap-8 md:grid-cols-2 lg:grid-cols-3" data-testid="videos-grid">
-            {videos.map((video) => (
-              <article key={video.id} className="flex flex-col gap-3" data-testid={`videos-card-${video.id}`}>
-                <button
-                  type="button"
-                  onClick={() => setActive(video)}
-                  data-testid={`videos-play-${video.id}`}
-                  className="group relative aspect-video overflow-hidden rounded-2xl border border-stone-200/80 bg-[#1C1917]"
-                  aria-label={`Reproduzir vídeo ${video.title}`}
-                >
-                  {video.poster_url ? (
-                    <img
-                      src={video.poster_url}
-                      alt={`Capa do vídeo ${video.title}`}
-                      loading="lazy"
-                      className="h-full w-full object-cover opacity-80 transition-transform duration-300 group-hover:scale-105"
-                    />
-                  ) : null}
-                  <span className="absolute inset-0 bg-[linear-gradient(180deg,rgba(28,25,23,0.15)_0%,rgba(28,25,23,0.6)_100%)]" />
-                  <PlayCircle className="absolute left-1/2 top-1/2 size-14 -translate-x-1/2 -translate-y-1/2 text-white drop-shadow transition-transform duration-300 group-hover:scale-110" aria-hidden />
-                  {!video.url ? (
-                    <span className="absolute right-3 top-3 rounded-full bg-[#1C1917]/80 px-3 py-1 text-xs text-white">
-                      Em breve
-                    </span>
-                  ) : null}
-                </button>
-                <div>
-                  <h2 className="font-heading text-lg font-semibold">{video.title}</h2>
-                  {video.description ? <p className="text-sm text-muted-foreground">{video.description}</p> : null}
-                </div>
-              </article>
-            ))}
-          </div>
-        )}
+        <div className="grid gap-8 md:grid-cols-2 lg:grid-cols-3" data-testid="videos-grid">
+          {videos.map((video) => (
+            <article key={video.id} className="flex flex-col gap-3" data-testid={`videos-card-${video.id}`}>
+              <button
+                type="button"
+                onClick={() => setActive(video)}
+                data-testid={`videos-play-${video.id}`}
+                className="group relative flex aspect-video items-center justify-center overflow-hidden rounded-2xl border border-stone-200/80 bg-[#1C1917]"
+                aria-label={`Reproduzir vídeo ${video.title}`}
+              >
+                <span className="absolute inset-0 bg-[radial-gradient(circle_at_center,rgba(180,130,70,0.35),transparent_65%)]" />
+                <PlayCircle className="relative size-16 text-white drop-shadow transition-transform duration-300 group-hover:scale-110" aria-hidden />
+                <span className="absolute bottom-3 left-3 rounded-full bg-black/60 px-3 py-1 text-xs text-white">Assistir vídeo</span>
+              </button>
+              <div>
+                <h2 className="font-heading text-lg font-semibold">{video.title}</h2>
+                <p className="text-sm text-muted-foreground">{video.description}</p>
+              </div>
+            </article>
+          ))}
+        </div>
       </section>
 
       <section className="mx-auto max-w-7xl px-4 pb-20 sm:px-6">
         <div className="flex flex-col items-start gap-6 rounded-3xl bg-primary p-8 text-primary-foreground md:flex-row md:items-center md:justify-between md:p-12">
           <div className="space-y-2">
-            <h2 className="font-heading text-3xl md:text-4xl">Gostou das histórias? Leia a versão completa.</h2>
-            <p className="max-w-xl text-primary-foreground/85">Cada vídeo nasce de um e-book da nossa coleção.</p>
+            <h2 className="font-heading text-3xl md:text-4xl">Gostou do conteúdo? Conheça nossa coleção.</h2>
+            <p className="max-w-xl text-primary-foreground/85">Explore os e-books disponíveis na loja.</p>
           </div>
           <Link to="/loja" data-testid="videos-cta" className={buttonVariants({ size: "lg" }) + " gap-2 bg-white text-primary hover:bg-white/90"}>
             Ver a coleção
@@ -120,24 +105,34 @@ export default function Videos() {
       <Dialog open={active !== null} onOpenChange={(o) => !o && setActive(null)}>
         <DialogContent className="sm:max-w-3xl" data-testid="videos-dialog">
           {active ? (
-            active.url && toEmbed(active.url) ? (
-              <div className="aspect-video w-full overflow-hidden rounded-xl">
-                <iframe
-                  src={toEmbed(active.url) as string}
-                  title={active.title}
-                  className="h-full w-full"
-                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                  allowFullScreen
-                />
-              </div>
-            ) : (
-              <div className="space-y-2 py-6 text-center">
-                <DialogTitle className="font-heading text-2xl">{active.title}</DialogTitle>
-                <p className="text-sm text-muted-foreground">
-                  Este vídeo será publicado em breve. O link pode ser configurado pelo responsável da loja no Painel.
-                </p>
-              </div>
-            )
+            <>
+              <DialogTitle className="font-heading text-xl">{active.title}</DialogTitle>
+              {isMp4(active.url) ? (
+                <video
+                  key={active.url}
+                  className="aspect-video w-full rounded-xl bg-black"
+                  src={active.url}
+                  controls
+                  autoPlay
+                  playsInline
+                  preload="metadata"
+                >
+                  Seu navegador não conseguiu reproduzir este vídeo.
+                </video>
+              ) : toEmbed(active.url) ? (
+                <div className="aspect-video w-full overflow-hidden rounded-xl">
+                  <iframe
+                    src={toEmbed(active.url) as string}
+                    title={active.title}
+                    className="h-full w-full"
+                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                    allowFullScreen
+                  />
+                </div>
+              ) : (
+                <p className="py-6 text-sm text-muted-foreground">O link deste vídeo não é compatível.</p>
+              )}
+            </>
           ) : null}
         </DialogContent>
       </Dialog>

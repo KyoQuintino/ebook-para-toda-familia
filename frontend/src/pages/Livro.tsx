@@ -2,12 +2,14 @@ import { Link, useParams } from "react-router-dom";
 import { ArrowLeft, BookOpen, FileText, Shapes, Users } from "lucide-react";
 import PageMeta from "@/components/PageMeta";
 import EbookCard from "@/components/EbookCard";
-import CheckoutButton from "@/components/CheckoutButton";
+import CheckoutButton, { trackCheckoutClick } from "@/components/CheckoutButton";
 import TrustBadges from "@/components/TrustBadges";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { brl } from "@/lib/format";
 import { FALLBACK_EBOOKS } from "@/lib/catalogFallback";
+import { ApiError } from "@/lib/api";
+import type { Ebook } from "@/lib/types";
 
 export default function Livro() {
   const { id } = useParams<{ id: string }>();
@@ -69,8 +71,20 @@ export default function Livro() {
               {ebook.featured ? <Badge>Em destaque</Badge> : null}
             </div>
             <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
-              <CheckoutButton ebook={ebook} label="Comprar e-book" size="lg" className="flex-1 sm:flex-none" />
-              <span className="text-sm text-muted-foreground">{(ebook.hotmart_url || ebook.kiwify_url) ? "Checkout disponível" : "Link de compra ainda não cadastrado"}</span>
+              <CheckoutButton
+                ebook={ebook}
+                label="Garantir Meu E-book"
+                size="lg"
+                className="flex-1 sm:flex-none"
+              />
+              <button
+                type="button"
+                onClick={() => trackCheckoutClick(ebook.id)}
+                className="text-sm text-muted-foreground underline-offset-2 hover:underline"
+                data-testid="livro-hotmart-note"
+              >
+                Pagamento processado pela Hotmart
+              </button>
             </div>
             <TrustBadges />
           </div>

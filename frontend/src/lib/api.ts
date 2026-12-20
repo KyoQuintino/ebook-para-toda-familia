@@ -21,13 +21,14 @@ export class ApiError extends Error {
 type JsonBody = unknown;
 
 async function request<T>(method: string, path: string, body?: JsonBody, token?: string): Promise<T> {
-    const headers: Record<string, string> = {};
+  // Clerk's __session cookie rides along automatically; the Bearer header is the
+  // belt-and-suspenders path for browsers that withhold cookies in iframes.
+  const headers: Record<string, string> = {};
   if (body !== undefined) headers["Content-Type"] = "application/json";
   if (token) headers["Authorization"] = `Bearer ${token}`;
 
   const res = await fetch(`${BASE}${path}`, {
     method,
-    credentials: "same-origin",
     headers,
     body: body === undefined ? undefined : JSON.stringify(body),
   });

@@ -21,6 +21,7 @@ class SiteSettings(BaseModel):
     whatsapp: str = ""
     email: str = "contato@ebookparatodafamilia.com.br"
     instagram: str = ""
+    spreadsheet_url: str = ""
     videos: list[VideoItem] = []
 
 
@@ -30,6 +31,7 @@ class SettingsUpdate(BaseModel):
     whatsapp: str | None = None
     email: str | None = None
     instagram: str | None = None
+    spreadsheet_url: str | None = None
     videos: list[VideoItem] | None = None
 
 

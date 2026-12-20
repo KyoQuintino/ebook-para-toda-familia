@@ -1,11 +1,12 @@
 import { useState } from "react";
+import { useAuth } from "@clerk/react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Pencil, Plus, Star, Trash2 } from "lucide-react";
+import { Download, Pencil, Plus, Star, Trash2, Upload } from "lucide-react";
 import { toast } from "sonner";
-import { apiDelete, apiGet, apiPost, apiPut } from "@/lib/api";
+import { ApiError, apiDelete, apiGet, apiPost, apiPut } from "@/lib/api";
 import { brl } from "@/lib/format";
 import { CATEGORIES } from "@/lib/categories";
-import type { Ebook } from "@/lib/types";
+import type { Ebook, SheetSyncResult } from "@/lib/types";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -32,6 +33,7 @@ const emptyForm = {
 };
 
 export default function EbookManager() {
+  const { getToken } = useAuth();
   const queryClient = useQueryClient();
   const { data: ebooks } = useQuery({ queryKey: ["ebooks"], queryFn: () => apiGet<Ebook[]>("/ebooks") });
 
@@ -47,8 +49,9 @@ export default function EbookManager() {
 
   const save = useMutation({
     mutationFn: async () => {
+      const token = (await getToken()) ?? undefined;
       const body = { ...form, price: Number(form.price), pages: Number(form.pages) };
-      return editing ? apiPut<Ebook>(`/ebooks/${editing.id}`, body) : apiPost<Ebook>("/ebooks", body);
+      return editing ? apiPut<Ebook>(`/ebooks/${editing.id}`, body, token) : apiPost<Ebook>("/ebooks", body, token);
     },
     onSuccess: () => {
       toast.success(editing ? "E-book atualizado!" : "E-book publicado na loja!");
@@ -59,7 +62,7 @@ export default function EbookManager() {
   });
 
   const remove = useMutation({
-    mutationFn: async (target: Ebook) => apiDelete(`/ebooks/${target.id}`, undefined),
+    mutationFn: async (target: Ebook) => apiDelete(`/ebooks/${target.id}`, (await getToken()) ?? undefined),
     onSuccess: () => {
       toast.success("E-book removido da estante.");
       setDeleteTarget(null);
@@ -70,9 +73,31 @@ export default function EbookManager() {
 
   const toggleFeatured = useMutation({
     mutationFn: async (ebook: Ebook) =>
-      apiPut<Ebook>(`/ebooks/${ebook.id}`, { featured: !ebook.featured }),
+      apiPut<Ebook>(`/ebooks/${ebook.id}`, { featured: !ebook.featured }, (await getToken()) ?? undefined),
     onSuccess: refresh,
     onError: () => toast.error("Não foi possível atualizar o destaque."),
+  });
+
+  const sync = useMutation({
+    mutationFn: async (mode: "import" | "export") => {
+      const token = (await getToken()) ?? undefined;
+      return apiPost<SheetSyncResult>("/catalog/sync-sheet", { mode }, token);
+    },
+    onSuccess: (data) => {
+      if (data.mode === "import") {
+        toast.success("Planilha importada!", { description: `${data.criados ?? 0} criados · ${data.atualizados ?? 0} atualizados.` });
+      } else {
+        toast.success("Catálogo exportado!", { description: `${data.rows ?? 0} e-books escritos na planilha.` });
+      }
+      refresh();
+    },
+    onError: (err) => {
+      const detail =
+        err instanceof ApiError && err.body && typeof err.body === "object" && "detail" in err.body
+          ? String((err.body as { detail: unknown }).detail)
+          : "Tente novamente em instantes.";
+      toast.error("Não foi possível sincronizar a planilha.", { description: detail });
+    },
   });
 
   const openCreate = () => {
@@ -109,10 +134,34 @@ export default function EbookManager() {
           <h2 className="font-heading text-xl font-semibold">E-books</h2>
           <p className="text-sm text-muted-foreground">Gerencie títulos, preços e os links de checkout da Hotmart.</p>
         </div>
-        <Button onClick={openCreate} data-testid="painel-new-ebook-button" className="gap-2">
-          <Plus className="size-4" aria-hidden />
-          Novo e-book
-        </Button>
+        <div className="flex flex-wrap items-center gap-2">
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={() => sync.mutate("import")}
+            disabled={sync.isPending}
+            data-testid="painel-sync-import-button"
+            className="gap-1.5"
+          >
+            <Download className="size-4" aria-hidden />
+            {sync.isPending ? "Sincronizando…" : "Importar da planilha"}
+          </Button>
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={() => sync.mutate("export")}
+            disabled={sync.isPending}
+            data-testid="painel-sync-export-button"
+            className="gap-1.5"
+          >
+            <Upload className="size-4" aria-hidden />
+            Exportar para planilha
+          </Button>
+          <Button onClick={openCreate} data-testid="painel-new-ebook-button" className="gap-2">
+            <Plus className="size-4" aria-hidden />
+            Novo e-book
+          </Button>
+        </div>
       </div>
 
       <Table>

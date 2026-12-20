@@ -17,39 +17,23 @@ load_dotenv(ROOT_DIR / '.env')
 
 # MongoDB connection
 from lib.db import client, db, ensure_indexes
-from lib.catalog_seed import seed_catalog
 
-from routers import admin, assistant, auth, contact, ebooks, site_settings, testimonials, users
+try:  # launched as `backend.server` (the default)
+    from backend.clerk_auth import clerk_router
+except ModuleNotFoundError:  # launched from inside backend/ as `server`
+    from clerk_auth import clerk_router
 
-logger = logging.getLogger(__name__)
-
-
-async def _run_startup_job(name, job):
-    """Run optional database setup without making the whole API unavailable."""
-    try:
-        await job()
-        logger.info("%s completed", name)
-    except Exception:
-        logger.exception("%s failed; API remains available and the job can be retried", name)
+from routers import admin, assistant, contact, ebooks, integrations, site_settings, testimonials, users
 
 
+# Startup runs before the yield, shutdown after it. Add your own setup/teardown here.
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    # Database access must not block ASGI startup: Atlas connectivity can be
-    # temporarily unavailable, and a failed seed must not take every route down.
-    app.state.index_task = asyncio.create_task(
-        _run_startup_job("ensure_indexes", ensure_indexes)
-    )
-    app.state.seed_task = asyncio.create_task(
-        _run_startup_job("seed_catalog", seed_catalog)
-    )
+    app.state.index_task = asyncio.create_task(ensure_indexes())  # background: a big index build must not block boot
     yield
-    for task_name in ("index_task", "seed_task"):
-        task = getattr(app.state, task_name, None)
-        if task and not task.done():
-            task.cancel()
-            with suppress(asyncio.CancelledError):
-                await task
+    app.state.index_task.cancel()  # stop a build still running before its client closes
+    with suppress(asyncio.CancelledError):
+        await app.state.index_task
     client.close()
 
 
@@ -60,60 +44,59 @@ app = FastAPI(lifespan=lifespan)
 api_router = APIRouter(prefix="/api")
 
 
+# Define Models
 class StatusCheck(BaseModel):
     id: str = Field(default_factory=lambda: str(uuid.uuid4()))
     client_name: str
     timestamp: datetime = Field(default_factory=datetime.utcnow)
 
-
 class StatusCheckCreate(BaseModel):
     client_name: str
 
-
+# Add your routes to the router instead of directly to app
 @api_router.get("/")
 async def root():
     return {"message": "Hello World"}
-
-
-@api_router.get("/health")
-async def health():
-    return {"status": "ok", "service": "ebook-para-toda-familia-api"}
-
 
 @api_router.post("/status", response_model=StatusCheck)
 async def create_status_check(input: StatusCheckCreate):
     status_dict = input.model_dump()
     status_obj = StatusCheck(**status_dict)
-    await db.status_checks.insert_one(status_obj.model_dump())
+    _ = await db.status_checks.insert_one(status_obj.model_dump())
     return status_obj
-
 
 @api_router.get("/status", response_model=List[StatusCheck])
 async def get_status_checks():
     status_checks = await db.status_checks.find().to_list(1000)
     return [StatusCheck(**status_check) for status_check in status_checks]
 
+# Emergent-managed Clerk auth (/api/clerk/config + /api/__clerk production relay)
+app.include_router(clerk_router)
 
-api_router.include_router(auth.router)
+# Resource routers, each exposing its own APIRouter
 api_router.include_router(ebooks.router)
 api_router.include_router(site_settings.router)
 api_router.include_router(contact.router)
 api_router.include_router(testimonials.router)
 api_router.include_router(assistant.router)
 api_router.include_router(users.router)
+api_router.include_router(integrations.router)
 api_router.include_router(admin.router)
 
+# Include the router in the main app (stays last)
 app.include_router(api_router)
 
 app.add_middleware(
     CORSMiddleware,
     allow_credentials=True,
-    allow_origins=os.environ.get('CORS_ORIGINS', '').split(',') if os.environ.get('CORS_ORIGINS') else [],
+    allow_origins=os.environ.get('CORS_ORIGINS', '*').split(','),
     allow_methods=["*"],
     allow_headers=["*"],
 )
 
+# Configure logging
 logging.basicConfig(
     level=logging.INFO,
     format='%(asctime)s - %(name)s - %(levelname)s - %(message)s'
 )
+logger = logging.getLogger(__name__)
