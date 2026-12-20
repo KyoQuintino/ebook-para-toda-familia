@@ -14,6 +14,7 @@ export interface Ebook {
   price: number;
   cover_url: string;
   hotmart_url: string;
+  kiwify_url?: string;
   featured: boolean;
   views: number;
   clicks: number;

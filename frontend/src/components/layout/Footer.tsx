@@ -1,4 +1,3 @@
-import { useState } from "react";
 import { Link } from "react-router-dom";
 import { useMutation } from "@tanstack/react-query";
 import { BookOpenText, HeartHandshake, Instagram, Mail, Send, ShieldCheck, Zap } from "lucide-react";
@@ -11,10 +10,7 @@ import { NAV_LINKS } from "@/components/layout/Header";
 const SITE_LINKS = [
   { to: "/sobre", label: "Sobre" },
   { to: "/galeria", label: "Galeria" },
-  { to: "/depoimentos", label: "Depoimentos" },
-  { to: "/videos", label: "Vídeos" },
   { to: "/faq", label: "Perguntas Frequentes" },
-  { to: "/painel", label: "Painel" },
 ];
 
 const SEALS = [
@@ -121,16 +117,7 @@ export default function Footer() {
                 </Button>
               </div>
             </div>
-            <ul className="space-y-2 text-sm text-white/70">
-              <li className="flex items-center gap-2">
-                <Mail className="size-4 text-white/50" aria-hidden />
-                contato@ebookparatodafamilia.com.br
-              </li>
-              <li className="flex items-center gap-2">
-                <Instagram className="size-4 text-white/50" aria-hidden />
-                @ebookparatodafamilia
-              </li>
-            </ul>
+            <p className="text-sm text-white/70"><Instagram className="mr-2 inline size-4" aria-hidden />@ebookparatodafamilia</p>
           </div>
         </div>
 

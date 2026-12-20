@@ -9,13 +9,9 @@ import { slug } from "@/lib/format";
 
 export const NAV_LINKS = [
   { to: "/loja", label: "Loja" },
-  { to: "/vitrine", label: "Vitrine" },
   { to: "/sobre", label: "Sobre" },
   { to: "/galeria", label: "Galeria" },
-  { to: "/depoimentos", label: "Depoimentos" },
-  { to: "/videos", label: "Vídeos" },
   { to: "/faq", label: "FAQ" },
-  { to: "/contato", label: "Contato" },
 ];
 
 const linkClass = ({ isActive }: { isActive: boolean }) =>
@@ -51,14 +47,6 @@ export default function Header() {
           <Show when="signed-in">
             <UserButton />
           </Show>
-          <Link
-            to="/painel"
-            data-testid="painel-link"
-            className={cn(buttonVariants({ variant: "ghost", size: "sm" }), "hidden gap-1.5 md:inline-flex")}
-          >
-            <Lock className="size-4" aria-hidden />
-            Painel
-          </Link>
           <Link
             to="/loja"
             data-testid="header-cta-button"
@@ -102,14 +90,6 @@ export default function Header() {
                 {l.label === "FAQ" ? "Perguntas Frequentes" : l.label}
               </NavLink>
             ))}
-            <NavLink
-              to="/painel"
-              onClick={() => setMenuOpen(false)}
-              className="rounded-lg px-3 py-3 text-base text-foreground/80 hover:bg-secondary"
-              data-testid="mobile-link-painel"
-            >
-              Painel
-            </NavLink>
           </nav>
           <div className="mt-auto p-4">
             <Link

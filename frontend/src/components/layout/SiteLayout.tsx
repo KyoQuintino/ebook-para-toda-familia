@@ -43,19 +43,11 @@ function AnnouncementBanner() {
 }
 
 export default function SiteLayout() {
-  const { pathname } = useLocation();
-  const hideAssistant = pathname.startsWith("/painel");
-
   return (
     <div className="flex min-h-svh flex-col bg-background text-foreground">
-      <SessionCacheGuard />
-      <AnnouncementBanner />
       <Header />
-      <main className="flex-1">
-        <Outlet />
-      </main>
+      <main className="flex-1"><Outlet /></main>
       <Footer />
-      {hideAssistant ? null : <AssistantWidget />}
     </div>
   );
 }
